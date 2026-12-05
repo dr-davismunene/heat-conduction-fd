@@ -1,6 +1,9 @@
 # Heat Conduction by Finite Differences
 
-![tests](https://github.com/dr-davismunene/heat-conduction-fd/actions/workflows/tests.yml/badge.svg)
+[![tests](https://github.com/dr-davismunene/heat-conduction-fd/actions/workflows/tests.yml/badge.svg)](https://github.com/dr-davismunene/heat-conduction-fd/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Code style: ruff](https://img.shields.io/badge/lint-ruff-informational)
 
 Finite-difference solvers for one-dimensional heat conduction, each checked against an exact solution.
 
@@ -25,12 +28,20 @@ A solver that produces a smooth curve is not necessarily correct. The tests chec
 - **Convergence order:** halving the grid spacing reduces the Crank–Nicolson error by about four times, as second-order theory predicts.
 - **Physics:** the composite-wall heat flux equals `ΔT / Σ(Lᵢ/kᵢ)`, and the temperature falls monotonically through the wall.
 
+## Installation
+
+```bash
+git clone https://github.com/dr-davismunene/heat-conduction-fd.git
+cd heat-conduction-fd
+pip install -e ".[dev]"      # package plus test and plotting tools
+```
+
 ## Run it
 
 ```bash
-pip install -r requirements.txt
-pytest -q                                  # run the tests
-PYTHONPATH=src python examples/demo.py     # regenerate docs/heat_demo.png
+pytest -q                     # run the test suite
+ruff check .                  # lint
+python examples/demo.py       # regenerate the figure in docs/
 ```
 
 ## Example
@@ -43,6 +54,27 @@ from heatfd import composite_wall_steady
 x, T, q = composite_wall_steady([0.10, 0.05, 0.02], [0.8, 0.04, 1.2], 20.0, 5.0)
 print(f"heat flux {q:.2f} W/m^2")
 ```
+
+## Project structure
+
+```
+heat-conduction-fd/
+├── src/heatfd/solver.py     FTCS, Crank–Nicolson and composite-wall solvers
+├── tests/test_solver.py     stability, accuracy, convergence-order and physics checks
+├── examples/demo.py         regenerates docs/heat_demo.png
+├── docs/heat_demo.png
+└── .github/workflows/       runs lint and tests on every push
+```
+
+## Scope and limitations
+
+- One-dimensional conduction with constant material properties in each layer.
+- Dirichlet (fixed-temperature) boundaries only; convection and radiation boundaries are not modelled.
+- Contact resistance between layers is neglected.
+
+## Citation
+
+If this code helps your work, please cite it using the metadata in [`CITATION.cff`](CITATION.cff), or use GitHub's **Cite this repository** button.
 
 ## Author
 
